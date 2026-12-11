@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Mon Suivi</title>
+<meta name="claude:search" content="Application personnelle de suivi pour iPhone : journal de musculation avec courbes de progression, compteur de calories et de protéines avec objectif de prise de masse, et carnet d’entraînement de golf (heures par secteur, trous joués, parcours, stats de parcours comme fairways, greens en régulation et putts), plus un suivi du sommeil et de la récupération. Style sombre, sobre et épuré, avec des accents dorés.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mon Suivi"><meta name="theme-color" content="#0b0c0f"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style>
+:root{--bg:#0b0c0f;--card:#14161b;--tx:#ecebe6;--mu:#8a8d96;--ac:#c8a96a;--bd:#23262e;--in:#1b1e25;--rd:#d9645c;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.4 -apple-system,system-ui,"Segoe UI",sans-serif;padding-bottom:84px}
+main{max-width:560px;margin:0 auto;padding:14px}
+h1{font-size:26px;font-weight:600;letter-spacing:-.01em;margin:10px 0 16px}h2{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.12em;color:var(--mu);margin:0 0 12px}
+.c{background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:16px;margin-bottom:14px}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+input,select,textarea{width:100%;font:inherit;color:var(--tx);background:var(--in);border:1px solid var(--bd);border-radius:10px;padding:10px;min-width:0}
+label{font-size:12px;color:var(--mu);display:block;margin-bottom:4px}input:focus,select:focus{outline:0;border-color:var(--ac)}
+button{font:inherit;border:0;border-radius:10px;padding:11px 14px;background:var(--ac);color:#14110a;font-weight:600;letter-spacing:.02em;width:100%;margin-top:12px}
+.x{background:none;color:var(--rd);width:auto;padding:2px 8px;margin:0;font-size:18px}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--card);border-top:1px solid var(--bd);padding-bottom:env(safe-area-inset-bottom,0px)}
+nav button{background:none;color:var(--mu);margin:0;border-radius:0;padding:16px 4px;font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase}
+nav button.on{color:var(--ac)}
+.r{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--bd);font-size:14px}
+.r small,.m{color:var(--mu);font-size:12px}
+.big{font-size:34px;font-weight:600;letter-spacing:-.02em}.b2{background:var(--in);color:var(--tx)}
+.bar{height:10px;background:var(--in);border-radius:6px;overflow:hidden;margin:6px 0}
+.bar i{display:block;height:100%;background:var(--ac)}
+.st{display:flex;gap:8px}.st>div{flex:1;background:var(--in);border-radius:10px;padding:10px;text-align:center}
+.st b{display:block;font-size:20px}
+svg{width:100%;height:auto;display:block}
+section{display:none}section.on{display:block}
+</style>
+</head>
+<body>
+<main>
+<section id="home" class="on">
+<div style="display:flex;justify-content:space-between;align-items:flex-start"><div><div class="m" id="hd" style="text-transform:uppercase;letter-spacing:.12em;margin-top:10px"></div><h1 style="margin-top:4px">Aujourd’hui</h1></div><button class="x" style="font-size:11px;color:var(--mu);text-transform:uppercase;letter-spacing:.1em;margin-top:10px" onclick="goTab('data')">Données</button></div>
+<div class="c"><h2>Récupération</h2><div id="hrec"></div></div>
+<div class="c"><h2>Séance suggérée</h2><div id="hses"></div></div>
+<div class="c"><h2>Nutrition du jour</h2><div id="hnut"></div></div>
+<div class="c"><h2>Poids</h2><div id="hpoi"></div></div>
+<div class="c"><h2>Golf</h2><div id="hgol"></div></div>
+</section>
+<section id="muscu">
+<h1>Musculation</h1>
+<div class="c"><h2>Séance</h2><div id="tmsg" style="color:var(--ac);font-size:14px;margin-bottom:8px"></div><div class="g"><div><label>Séance</label><select id="tps" onchange="rt()"><option value="j">1 · Jambes</option><option value="h1">2 · Pecs, épaules</option><option value="h2">3 · Dos, bras</option></select></div><div><label>Date</label><input type="date" id="tpd"></div></div><div id="tpl" style="margin-top:8px"></div><div class="g" style="margin-top:10px;align-items:end"><div><label>Ajouter un exercice à cette séance</label><input id="tpn" placeholder="Nom de l’exercice"></div><button style="margin:0" onclick="addT()">Ajouter</button></div></div>
+<div class="c"><h2>Saisie libre</h2>
+<div class="g"><div><label>Date</label><input type="date" id="md"></div><div><label>Exercice</label><input id="me" list="exl" placeholder="Développé couché"></div>
+<div><label>Séries</label><input id="ms" type="number" inputmode="numeric" value="3"></div><div><label>Répétitions</label><input id="mr" type="number" inputmode="numeric" value="8"></div>
+<div><label>Poids (kg)</label><input id="mw" type="number" inputmode="decimal" step="0.5"></div></div>
+<datalist id="exl"></datalist><button onclick="addM()">Ajouter</button></div>
+<div class="c"><h2>Progression</h2><select id="mp" onchange="rp()"></select><div id="mch"></div><div class="st" id="mst"></div></div>
+<div class="c"><h2>Historique</h2><div id="mh"></div></div>
+</section>
+
+<section id="nutri">
+<h1>Nutrition</h1>
+<div class="c"><h2>Objectif du jour</h2><div class="big" id="nk">0 kcal</div><div class="bar"><i id="nb" style="width:0"></i></div><div class="m" id="nt"></div></div>
+<div class="c"><h2>Ajouter un aliment</h2>
+<div class="g"><div><label>Jour</label><input type="date" id="fd" onchange="rn()"></div><div><label>Aliment</label><input id="fn" list="fl" oninput="fill()" placeholder="Riz cuit"></div>
+<div><label>Quantité (g)</label><input id="fq" type="number" inputmode="decimal"></div><div><label>kcal / 100 g</label><input id="fk" type="number" inputmode="decimal"></div>
+<div><label>Protéines / 100 g</label><input id="fp" type="number" inputmode="decimal"></div><div><label>Repas</label><select id="fm"><option>Petit-déjeuner</option><option>Déjeuner</option><option>Collation</option><option>Dîner</option></select></div></div>
+<datalist id="fl"></datalist><button onclick="addF()">Ajouter</button></div>
+<div class="c"><h2>Aliments du jour</h2><div id="fh"></div></div>
+<div class="c"><h2>Repas types</h2><div class="m" style="margin-bottom:8px">Saisis un repas ci-dessus, puis touche « Enregistrer en repas type » sous son titre. Tu pourras le réajouter en un tap.</div><label>Nom du repas type (optionnel)</label><input id="mtn" placeholder="Petit-déj prise de masse"><div id="mtl" style="margin-top:8px"></div></div>
+<div class="c"><h2>Poids corporel</h2><div class="st" id="wst"></div><div id="wch"></div><div class="m" id="wadv" style="margin:6px 0">Ajoute ta première pesée pour suivre ta prise de poids.</div><div class="g"><div><label>Date</label><input type="date" id="wd"></div><div><label>Poids (kg)</label><input id="wk" type="number" inputmode="decimal" step="0.1"></div></div><button onclick="addW()">Ajouter</button><div id="whi" style="margin-top:8px"></div></div>
+<div class="c"><h2>Mon profil</h2>
+<div class="g"><div><label>Sexe</label><select id="ps"><option value="h">Homme</option><option value="f">Femme</option></select></div><div><label>Âge</label><input id="pa" type="number" inputmode="numeric"></div>
+<div><label>Taille (cm)</label><input id="pt" type="number" inputmode="numeric"></div><div><label>Poids (kg)</label><input id="pw" type="number" inputmode="decimal"></div>
+<div><label>Activité</label><select id="pc"><option value="1.2">Sédentaire</option><option value="1.375">Légère (1–3 séances)</option><option value="1.55" selected>Modérée (3–5)</option><option value="1.725">Intense (6+)</option></select></div>
+<div><label>Objectif</label><select id="po"><option value="300">Prise de masse</option><option value="0">Maintien</option><option value="-400">Perte de poids</option></select></div></div>
+<button onclick="saveP()">Calculer mes besoins</button><div class="m" id="pr" style="margin-top:8px"></div></div>
+</section>
+
+<section id="golf">
+<h1>Golf</h1>
+<div class="c"><h2>Ajouter une séance</h2>
+<div class="g"><div><label>Date</label><input type="date" id="gd"></div><div><label>Type</label><select id="gt" onchange="gtog()"><option>Entraînement</option><option>Parcours</option></select></div></div>
+<div class="g" id="ge" style="margin-top:8px"><div><label>Heures</label><input id="gh" type="number" inputmode="decimal" step="0.25"></div><div><label>Secteur</label><select id="gs"><option>Putting</option><option>Wedging</option><option>Petit jeu</option><option>Fers</option><option>Bois</option><option>Mise en jeu</option><option>Bunker</option><option>Physique</option></select></div></div>
+<div class="g" id="gp" style="margin-top:8px;display:none"><div><label>Parcours</label><input id="gc" placeholder="Nom du golf"></div><div><label>Trous joués</label><input id="gn" type="number" inputmode="numeric" value="18"></div><div><label>Score</label><input id="gx" type="number" inputmode="numeric"></div><div><label>Durée (h)</label><input id="gh2" type="number" inputmode="decimal" step="0.25"></div><div><label>Par du parcours</label><input id="gpar" type="number" inputmode="numeric" value="72"></div><div><label>Fairways touchés</label><input id="gfw" type="number" inputmode="numeric"></div><div><label>Fairways jouables</label><input id="gft" type="number" inputmode="numeric" value="14"></div><div><label>Greens en régul.</label><input id="ggir" type="number" inputmode="numeric"></div><div><label>Putts</label><input id="gpu" type="number" inputmode="numeric"></div><div><label>Pénalités</label><input id="gpe" type="number" inputmode="numeric"></div></div><div class="m" style="margin-top:6px">Stats à reprendre de Spider Golf après ta partie.</div>
+<div style="margin-top:8px"><label>Notes</label><input id="gz" placeholder="Sensations, objectif…"></div><button onclick="addG()">Ajouter</button></div>
+<div class="c"><h2>Statistiques</h2><div class="st" id="gst"></div><div id="gperf" style="margin-top:10px"></div><div id="gsec" style="margin-top:10px"></div></div>
+<div class="c"><h2>Historique</h2><div id="gh3"></div></div>
+</section>
+
+<section id="sommeil">
+<h1>Sommeil et récupération</h1>
+<div class="c"><h2>Récupération (dernière nuit)</h2><div class="big" id="srs">–</div><div class="m" id="srm">Saisis ta première nuit ci-dessous.</div><div class="st" id="sst" style="margin-top:10px"></div></div>
+<div class="c"><h2>Ajouter une nuit</h2>
+<div class="g"><div><label>Nuit du</label><input type="date" id="sd"></div><div><label>Heures dormies</label><input id="sh" type="number" inputmode="decimal" step="0.25"></div>
+<div><label>Qualité du sommeil</label><select id="sq"><option value="1">1 – Mauvaise</option><option value="2">2</option><option value="3" selected>3 – Moyenne</option><option value="4">4</option><option value="5">5 – Excellente</option></select></div>
+<div><label>Forme au réveil</label><select id="sf"><option value="1">1 – Épuisé / courbaturé</option><option value="2">2</option><option value="3" selected>3 – Correct</option><option value="4">4</option><option value="5">5 – En pleine forme</option></select></div>
+<div><label>FC repos (optionnel)</label><input id="sr2" type="number" inputmode="numeric"></div><div><label>Notes</label><input id="sz" placeholder="Stress, voyage…"></div></div>
+<button onclick="addS()">Ajouter</button></div>
+<div class="c"><h2>Heures de sommeil</h2><div id="sch"></div></div>
+<div class="c"><h2>Historique</h2><div id="shi"></div></div>
+</section>
+
+<section id="data">
+<h1>Données</h1>
+<div class="c"><h2>Sauvegarde</h2><div class="m" id="bkd" style="margin-bottom:8px"></div><textarea id="bk" rows="6" placeholder="Ta sauvegarde apparaîtra ici. Pour restaurer, colle-la ici."></textarea><button onclick="bkOut()">Créer la sauvegarde</button><button id="bkb" onclick="bkIn()" style="background:var(--in);color:var(--tx)">Restaurer depuis le texte</button><div class="m" id="bkm" style="margin-top:8px"></div></div>
+<div class="c"><h2>Mode d’emploi</h2><div class="m" style="line-height:1.7">1. Touche « Créer la sauvegarde ».<br>2. Si le texte n’est pas copié automatiquement, touche longuement la zone, puis « Tout sélectionner » et « Copier ».<br>3. Colle-le dans l’app Notes ou envoie-le toi par e-mail.<br>Pour restaurer : colle le texte dans la zone, puis touche deux fois « Restaurer ».</div></div>
+</section>
+</main>
+<nav><button class="on" data-t="home">Accueil</button><button data-t="muscu">Muscu</button><button data-t="nutri">Nutrition</button><button data-t="golf">Golf</button><button data-t="sommeil">Sommeil</button></nav>
+<script>
+var S={m:[],f:[],g:[],p:{},sl:[],w:[],rp:{}};
+try{var raw=localStorage.getItem("suivi-v1");if(raw)S=Object.assign(S,JSON.parse(raw))}catch(e){}
+function save(){try{localStorage.setItem("suivi-v1",JSON.stringify(S))}catch(e){}}
+var DEFTP={j:["Squat","Presse à cuisses","Soulevé de terre roumain","Leg extension","Leg curl","Mollets debout"],h1:["Développé couché","Développé incliné haltères","Écartés poulie","Développé militaire","Élévations latérales","Dips"],h2:["Tractions","Rowing barre","Tirage poitrine","Rowing haltère","Curl barre","Curl marteau","Extension triceps poulie","Barre au front"]};
+function dtp(){return JSON.parse(JSON.stringify(DEFTP))}
+if(!S.tp)S.tp=dtp();
+var $=function(i){return document.getElementById(i)};
+var td=new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
+["md","fd","gd","sd","wd","tpd"].forEach(function(i){$(i).value=td});
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function nv(i){return parseFloat($(i).value)||0}
+function fd(d){var p=d.split("-");return p[2]+"/"+p[1]}
+function uid(){return Date.now()+Math.random()}
+function del(k,id){S[k]=S[k].filter(function(x){return x.id!==id});save();all()}
+document.querySelectorAll("nav button").forEach(function(b){b.onclick=function(){document.querySelectorAll("nav button").forEach(function(x){x.classList.toggle("on",x===b)});document.querySelectorAll("section").forEach(function(s){s.classList.toggle("on",s.id===b.dataset.t)});scrollTo(0,0)}});
+
+function addM(){var e=$("me").value.trim();if(!e||!nv("mw"))return;addEntry(e,nv("ms"),nv("mr"),nv("mw"),$("md").value);$("mp").value=e;rp()}
+function addEntry(ex,s,r,w,d){var pv=S.m.filter(function(x){return x.e==ex}),bw=Math.max.apply(0,pv.map(function(x){return x.w}).concat([0])),be=Math.max.apply(0,pv.map(e1).concat([0])),n={id:uid(),d:d,e:ex,s:s,r:r,w:w},msg="";
+if(pv.length&&w>0&&(w>bw||e1(n)>be+0.01)){n.rec=1;msg=w>bw?"Record de charge sur "+ex+" : "+w+" kg (avant : "+bw+" kg)":"Nouveau record de 1RM estimé sur "+ex+" : "+Math.round(e1(n))+" kg"}
+S.m.push(n);save();$("tmsg").textContent=msg||"Série enregistrée.";all()}
+function addRow(i){var ex=S.tp[$("tps").value][i],r=nv("tr"+i);if(!r)return;addEntry(ex,nv("ts"+i)||1,r,nv("tw"+i),$("tpd").value)}
+function addT(){var v=$("tpn").value.trim();if(!v)return;S.tp[$("tps").value].push(v);$("tpn").value="";save();all()}
+function delT(i){S.tp[$("tps").value].splice(i,1);save();all()}
+function rt(){var L=S.tp[$("tps").value]||[];
+$("tpl").innerHTML=L.map(function(ex,i){var al=S.m.filter(function(x){return x.e==ex}).sort(function(a,b){return b.d.localeCompare(a.d)||b.id-a.id}),lp=al[0],best=Math.max.apply(0,al.map(function(x){return x.w}).concat([0])),ld=lp?al.filter(function(x){return x.d==lp.d}).reverse().map(function(x){return x.s+"×"+x.r+" à "+x.w+" kg"}).join(" · "):"";
+return'<div class="r" style="display:block"><div style="display:flex;justify-content:space-between;align-items:center"><b>'+esc(ex)+'</b><button class="x" onclick="delT('+i+')">×</button></div><small>'+(lp?"Dernière fois ("+fd(lp.d)+") : "+ld+" · record "+best+" kg":"Pas encore de données")+'</small><div style="display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:6px;margin-top:6px"><input id="ts'+i+'" type="number" inputmode="numeric" value="'+(lp?lp.s:3)+'"><input id="tr'+i+'" type="number" inputmode="numeric" value="'+(lp?lp.r:8)+'"><input id="tw'+i+'" type="number" inputmode="decimal" step="0.5" value="'+(lp?lp.w:"")+'"><button style="margin:0;width:auto" onclick="addRow('+i+')">OK</button></div><div class="m" style="margin-top:2px">séries · répétitions · kg</div></div>'}).join("")}
+function e1(x){return x.w*(1+x.r/30)}
+function line(pts,unit){if(pts.length<2)return'<div class="m" style="padding:10px 0">Ajoute au moins deux séances pour voir la courbe.</div>';
+var mn=Math.min.apply(0,pts.map(function(p){return p[1]})),mx=Math.max.apply(0,pts.map(function(p){return p[1]}));if(mx==mn){mx+=1;mn-=1}
+var W=320,H=130,xs=pts.map(function(p,i){return 10+i*(W-20)/(pts.length-1)}),ys=pts.map(function(p){return H-20-(p[1]-mn)/(mx-mn)*(H-40)});
+var pl=xs.map(function(x,i){return x.toFixed(1)+","+ys[i].toFixed(1)}).join(" ");
+return'<svg viewBox="0 0 '+W+' '+H+'"><polyline points="'+pl+'" fill="none" stroke="#c8a96a" stroke-width="2.5"/>'+xs.map(function(x,i){return'<circle cx="'+x+'" cy="'+ys[i]+'" r="3.5" fill="#c8a96a"/>'}).join("")+'<text x="10" y="12" font-size="11" fill="#9099a8">max '+mx.toFixed(1)+unit+'</text><text x="10" y="'+(H-3)+'" font-size="11" fill="#9099a8">'+fd(pts[0][0])+'</text><text x="'+(W-10)+'" y="'+(H-3)+'" font-size="11" text-anchor="end" fill="#9099a8">'+fd(pts[pts.length-1][0])+'</text></svg>'}
+function rp(){var ex=$("mp").value,l=S.m.filter(function(x){return x.e===ex}),by={};
+l.forEach(function(x){by[x.d]=Math.max(by[x.d]||0,x.w)});
+var pts=Object.keys(by).sort().map(function(d){return[d,by[d]]});
+$("mch").innerHTML=ex?line(pts,"kg"):'<div class="m">Aucun exercice pour l’instant.</div>';
+if(!l.length){$("mst").innerHTML="";return}
+var best=Math.max.apply(0,l.map(function(x){return x.w})),rm=Math.max.apply(0,l.map(e1)),vol=l.reduce(function(a,x){return a+x.s*x.r*x.w},0);
+$("mst").innerHTML='<div><b>'+best+' kg</b><span class="m">record</span></div><div><b>'+Math.round(rm)+' kg</b><span class="m">1RM estimé</span></div><div><b>'+Math.round(vol)+'</b><span class="m">volume kg</span></div>'}
+function rm(){var ex=Array.from(new Set(S.m.map(function(x){return x.e}))),cur=$("mp").value;
+$("exl").innerHTML=ex.map(function(e){return'<option value="'+esc(e)+'">'}).join("");
+$("mp").innerHTML=ex.map(function(e){return'<option>'+esc(e)+'</option>'}).join("");if(ex.indexOf(cur)>-1)$("mp").value=cur;rp();
+var h=S.m.slice().sort(function(a,b){return b.d.localeCompare(a.d)||b.id-a.id}).slice(0,40);
+$("mh").innerHTML=h.length?h.map(function(x){return'<div class="r"><div>'+esc(x.e)+(x.rec?' <small style="color:var(--ac)">RECORD</small>':'')+'<br><small>'+fd(x.d)+' · '+x.s+' × '+x.r+' × '+x.w+' kg</small></div><button class="x" onclick="del(\'m\','+x.id+')">×</button></div>'}).join(""):'<div class="m">Rien pour l’instant.</div>'}
+
+function tgt(){var p=S.p;if(!p.w)return null;var bmr=10*p.w+6.25*p.t-5*p.a+(p.s=="f"?-161:5),m=bmr*p.c;return{m:Math.round(m),k:Math.round(m+p.o),p:Math.round(p.w*(p.o>0?2:1.8))}}
+function saveP(){S.p={s:$("ps").value,a:nv("pa"),t:nv("pt"),w:nv("pw"),c:nv("pc"),o:nv("po")};if(!S.p.a||!S.p.t||!S.p.w){S.p={};return}save();rn()}
+function fill(){var n=$("fn").value.trim().toLowerCase(),k=S.f.filter(function(x){return x.n.toLowerCase()==n}).pop();if(k){$("fk").value=k.k;$("fp").value=k.p}}
+function addF(){var n=$("fn").value.trim();if(!n||!nv("fq"))return;S.f.push({id:uid(),d:$("fd").value,n:n,q:nv("fq"),k:nv("fk"),p:nv("fp"),m:$("fm").value});save();["fn","fq","fk","fp"].forEach(function(i){$(i).value=""});rn()}
+function rn(){var d=$("fd").value,l=S.f.filter(function(x){return x.d==d}),kc=0,pr=0;
+l.forEach(function(x){kc+=x.q*x.k/100;pr+=x.q*x.p/100});var t=tgt();
+$("nk").textContent=Math.round(kc)+(t?" / "+t.k:"")+" kcal";
+$("nb").style.width=t?Math.min(100,kc/t.k*100)+"%":"0";
+$("nt").textContent=t?"Protéines : "+Math.round(pr)+" / "+t.p+" g · reste "+Math.max(0,t.k-Math.round(kc))+" kcal":"Renseigne ton profil plus bas pour obtenir ton objectif.";
+$("fl").innerHTML=Array.from(new Set(S.f.map(function(x){return x.n}))).map(function(n){return'<option value="'+esc(n)+'">'}).join("");
+$("fh").innerHTML=l.length?l.map(function(x){return'<div class="r"><div>'+esc(x.n)+'<br><small>'+x.q+' g · '+Math.round(x.q*x.k/100)+' kcal · '+Math.round(x.q*x.p/100)+' g prot.</small></div><button class="x" onclick="del(\'f\','+x.id+')">×</button></div>'}).join(""):'<div class="m">Rien de saisi pour ce jour.</div>';
+var hh="";["Petit-déjeuner","Déjeuner","Collation","Dîner","Autre"].forEach(function(g){var q=l.filter(function(x){return(x.m||"Autre")==g});if(!q.length)return;var kg=0;q.forEach(function(x){kg+=x.q*x.k/100});hh+='<div class="m" style="display:flex;justify-content:space-between;align-items:center;margin-top:8px"><span>'+g.toUpperCase()+' · '+Math.round(kg)+' kcal</span><button class="x" style="font-size:12px;color:var(--ac)" onclick="saveMT(\''+g+'\')">Enregistrer en repas type</button></div>'+q.map(function(x){return'<div class="r"><div>'+esc(x.n)+'<br><small>'+x.q+' g · '+Math.round(x.q*x.k/100)+' kcal · '+Math.round(x.q*x.p/100)+' g prot.</small></div><button class="x" onclick="del(\'f\','+x.id+')">×</button></div>'}).join("")});
+$("fh").innerHTML=hh||'<div class="m">Rien de saisi pour ce jour.</div>';
+var mk=Object.keys(S.rp);$("mtl").innerHTML=mk.length?mk.map(function(n,i){var t=S.rp[n],k3=0,p3=0;t.it.forEach(function(x){k3+=x.q*x.k/100;p3+=x.q*x.p/100});return'<div class="r"><div>'+esc(n)+'<br><small>'+t.it.length+' aliments · '+Math.round(k3)+' kcal · '+Math.round(p3)+' g prot.</small></div><span><button class="x" style="font-size:13px;color:var(--ac)" onclick="addMT('+i+')">Ajouter</button><button class="x" onclick="delMT('+i+')">×</button></span></div>'}).join(""):'<div class="m">Aucun repas type pour l’instant.</div>';
+var p=S.p;if(p.w){$("ps").value=p.s;$("pa").value=p.a;$("pt").value=p.t;$("pw").value=p.w;$("pc").value=p.c;$("po").value=p.o;
+$("pr").textContent="Maintien : "+t.m+" kcal/jour · Objectif : "+t.k+" kcal/jour · Protéines : "+t.p+" g/jour. Estimation (formule Mifflin-St Jeor) : ajuste selon l’évolution de ton poids sur 2 à 3 semaines."}}
+
+function gtog(){var c=$("gt").value=="Parcours";$("ge").style.display=c?"none":"grid";$("gp").style.display=c?"grid":"none"}
+function addG(){var c=$("gt").value=="Parcours",o={id:uid(),d:$("gd").value,t:$("gt").value,z:$("gz").value.trim()};
+if(c){o.c=$("gc").value.trim();o.n=nv("gn");o.x=nv("gx");o.h=nv("gh2");o.par=nv("gpar");o.fw=nv("gfw");o.ft=nv("gft");o.gir=nv("ggir");o.pu=nv("gpu");o.pe=nv("gpe");if(!o.c)return}else{o.h=nv("gh");o.s=$("gs").value;if(!o.h)return}
+S.g.push(o);save();["gh","gh2","gx","gz","gfw","ggir","gpu","gpe"].forEach(function(i){$(i).value=""});all()}
+function rg(){var wk=new Date(Date.now()-7*864e5).toISOString().slice(0,10),h7=0,ht=0,tr=0,pc=0,sec={};
+S.g.forEach(function(x){ht+=x.h||0;if(x.d>=wk)h7+=x.h||0;if(x.t=="Parcours"){tr+=x.n||0;pc++}else sec[x.s]=(sec[x.s]||0)+x.h});
+$("gst").innerHTML='<div><b>'+h7+' h</b><span class="m">7 jours</span></div><div><b>'+ht+' h</b><span class="m">total</span></div><div><b>'+tr+'</b><span class="m">trous joués</span></div>';
+var RS=S.g.filter(function(x){return x.t=="Parcours"&&x.x&&x.par}).sort(function(a,b){return a.d.localeCompare(b.d)}),ST=RS.filter(function(x){return x.pu>0}),sm=function(a,k){return a.reduce(function(s,x){return s+(x[k]||0)},0)},pc2=function(a,b){return b?Math.round(a/b*100)+"%":"–"},av=RS.length?(sm(RS,"x")-sm(RS,"par"))/RS.length:0;
+$("gperf").innerHTML=RS.length?'<div class="st"><div><b>'+(av>0?"+":"")+av.toFixed(1)+'</b><span class="m">vs par moy.</span></div><div><b>'+pc2(sm(ST,"fw"),sm(ST,"ft"))+'</b><span class="m">fairways</span></div><div><b>'+pc2(sm(ST,"gir"),sm(ST,"n"))+'</b><span class="m">GIR</span></div><div><b>'+(sm(ST,"n")?(sm(ST,"pu")/sm(ST,"n")*18).toFixed(1):"–")+'</b><span class="m">putts/18</span></div></div><div class="m" style="margin-top:8px">Score par rapport au par, parcours après parcours</div>'+line(RS.map(function(x){return[x.d,x.x-x.par]}),""):"";
+var mx=Math.max.apply(0,Object.values(sec).concat([1]));
+$("gsec").innerHTML=Object.keys(sec).sort(function(a,b){return sec[b]-sec[a]}).map(function(k){return'<div class="m">'+k+' · '+sec[k]+' h</div><div class="bar"><i style="width:'+sec[k]/mx*100+'%"></i></div>'}).join("");
+var h=S.g.slice().sort(function(a,b){return b.d.localeCompare(a.d)||b.id-a.id}).slice(0,40);
+$("gh3").innerHTML=h.length?h.map(function(x){var t=x.t=="Parcours"?esc(x.c)+" · "+x.n+" trous"+(x.x?" · score "+x.x+(x.par?" ("+(x.x>x.par?"+":"")+(x.x-x.par)+")":""):"")+(x.pu?" · "+x.gir+" GIR · "+x.pu+" putts":""):x.s;return'<div class="r"><div>'+t+'<br><small>'+fd(x.d)+' · '+x.h+' h'+(x.z?' · '+esc(x.z):'')+'</small></div><button class="x" onclick="del(\'g\','+x.id+')">×</button></div>'}).join(""):'<div class="m">Rien pour l’instant.</div>'}
+function addS(){if(!nv("sh"))return;S.sl.push({id:uid(),d:$("sd").value,h:nv("sh"),q:+$("sq").value,f:+$("sf").value,r:nv("sr2"),z:$("sz").value.trim()});save();["sh","sr2","sz"].forEach(function(i){$(i).value=""});all()}
+function rs(){var l=S.sl.slice().sort(function(a,b){return a.d.localeCompare(b.d)||a.id-b.id}),last=l[l.length-1];
+if(last){var sc=Math.min(100,Math.round(Math.min(last.h,9)/8*50+last.q/5*25+last.f/5*25));$("srs").textContent=sc+" / 100";$("srm").textContent=(sc>=75?"Prêt pour une séance intense.":sc>=50?"Séance modérée conseillée.":"Priorité à la récupération.")+" Indicatif, d’après tes heures, la qualité et ta forme."}
+var wk=new Date(Date.now()-7*864e5).toISOString().slice(0,10),r7=l.filter(function(x){return x.d>=wk});
+if(r7.length){var ah=sm2(r7,"h")/r7.length,aq=sm2(r7,"q")/r7.length,dt=r7.reduce(function(s,x){return s+Math.max(0,8-x.h)},0);
+$("sst").innerHTML='<div><b>'+ah.toFixed(1)+' h</b><span class="m">moy. 7 j</span></div><div><b>'+aq.toFixed(1)+'/5</b><span class="m">qualité</span></div><div><b>'+dt.toFixed(1)+' h</b><span class="m">dette vs 8 h</span></div>'}else $("sst").innerHTML="";
+$("sch").innerHTML=line(l.slice(-14).map(function(x){return[x.d,x.h]}),"h");
+$("shi").innerHTML=l.length?l.slice(-30).reverse().map(function(x){return'<div class="r"><div>'+x.h+' h · qualité '+x.q+'/5 · forme '+x.f+'/5<br><small>'+fd(x.d)+(x.r?' · FC repos '+x.r:'')+(x.z?' · '+esc(x.z):'')+'</small></div><button class="x" onclick="del(\'sl\','+x.id+')">×</button></div>'}).join(""):'<div class="m">Rien pour l’instant.</div>'}
+function sm2(a,k){return a.reduce(function(s,x){return s+(x[k]||0)},0)}
+function addW(){if(!nv("wk"))return;S.w=S.w.filter(function(x){return x.d!=$("wd").value});S.w.push({id:uid(),d:$("wd").value,k:nv("wk")});$("wk").value="";save();all()}
+function sg(v){return v==null?"–":(v>0?"+":"")+v.toFixed(1)+" kg"}
+function rw(){var l=S.w.slice().sort(function(a,b){return a.d.localeCompare(b.d)});
+if(!l.length){$("wst").innerHTML="";$("wch").innerHTML="";$("whi").innerHTML="";return}
+var last=l[l.length-1];if(S.p.w&&S.p.w!=last.k){S.p.w=last.k;save()}
+var ago=function(n){var c=new Date(Date.now()-n*864e5).toISOString().slice(0,10),r=l.filter(function(x){return x.d<=c});return r.length?r[r.length-1]:null},a7=ago(7),a30=ago(30),ref=ago(28)||l[0],days=(Date.parse(last.d)-Date.parse(ref.d))/864e5;
+$("wst").innerHTML='<div><b>'+last.k+' kg</b><span class="m">actuel</span></div><div><b>'+sg(a7?last.k-a7.k:null)+'</b><span class="m">7 jours</span></div><div><b>'+sg(a30?last.k-a30.k:null)+'</b><span class="m">30 jours</span></div>';
+$("wch").innerHTML=line(l.slice(-30).map(function(x){return[x.d,x.k]}),"kg");
+if(days>=10){var rt=(last.k-ref.k)/days*7;$("wadv").textContent="Rythme : "+(rt>0?"+":"")+rt.toFixed(2)+" kg/semaine. "+(rt<0.15?"Prise trop lente : ajoute environ 200 à 300 kcal par jour.":rt>0.6?"Prise rapide : tu risques de stocker du gras, réduis un peu les calories.":"Bon rythme pour prendre du muscle (0,2 à 0,5 kg/semaine).")+" Indicatif : pèse-toi le matin, dans les mêmes conditions."}else $("wadv").textContent="Pèse-toi pendant au moins 10 jours pour obtenir une tendance fiable.";
+$("whi").innerHTML=l.slice(-8).reverse().map(function(x){return'<div class="r"><div>'+x.k+' kg<br><small>'+fd(x.d)+'</small></div><button class="x" onclick="del(\'w\','+x.id+')">×</button></div>'}).join("")}
+function saveMT(g){var d=$("fd").value,it=S.f.filter(function(x){return x.d==d&&(x.m||"Autre")==g}).map(function(x){return{n:x.n,q:x.q,k:x.k,p:x.p}});if(!it.length)return;S.rp[$("mtn").value.trim()||g]={m:g,it:it};$("mtn").value="";save();all()}
+function addMT(i){var t=S.rp[Object.keys(S.rp)[i]];t.it.forEach(function(x){S.f.push({id:uid(),d:$("fd").value,n:x.n,q:x.q,k:x.k,p:x.p,m:t.m})});save();all()}
+function delMT(i){delete S.rp[Object.keys(S.rp)[i]];save();all()}
+function bkOut(){S.lb=td;save();var t=JSON.stringify(S);$("bk").value=t;$("bk").select();$("bkm").textContent="Sauvegarde prête. Copie le texte et colle-le dans Notes.";try{navigator.clipboard.writeText(t).then(function(){$("bkm").textContent="Sauvegarde copiée. Colle-la maintenant dans Notes."},function(){})}catch(e){}rd()}
+var bkA=false;
+function bkIn(){var v=$("bk").value.trim(),o;if(!v)return;try{o=JSON.parse(v);if(!o||!Array.isArray(o.m)||!Array.isArray(o.f))throw 0}catch(e){$("bkm").textContent="Sauvegarde invalide ou incomplète.";return}
+if(!bkA){bkA=true;$("bkb").textContent="Confirmer : remplacer mes données";return}
+S=Object.assign({m:[],f:[],g:[],p:{},sl:[],w:[],rp:{}},o);if(!S.tp)S.tp=dtp();save();bkA=false;$("bkb").textContent="Restaurer depuis le texte";$("bk").value="";$("bkm").textContent="Données restaurées.";all()}
+function rd(){$("bkd").textContent=S.lb?"Dernière sauvegarde : "+fd(S.lb):"Aucune sauvegarde pour l’instant."}
+function goTab(t){document.querySelectorAll("nav button").forEach(function(b){b.classList.toggle("on",b.dataset.t==t)});document.querySelectorAll("section").forEach(function(s){s.classList.toggle("on",s.id==t)});scrollTo(0,0)}
+function openS(k){$("tps").value=k;rt();goTab("muscu")}
+function loc(n){return new Date(Date.now()-new Date().getTimezoneOffset()*6e4-(n||0)*864e5).toISOString().slice(0,10)}
+function toDay(){$("fd").value=loc();rn();goTab("nutri")}
+function rh(){var t0=loc(),by=function(a,b){return a.d.localeCompare(b.d)||a.id-b.id};
+$("hd").textContent=new Date().toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"});
+var sl=S.sl.slice().sort(by),ls=sl[sl.length-1],sc=null;
+if(ls){sc=Math.min(100,Math.round(Math.min(ls.h,9)/8*50+ls.q/5*25+ls.f/5*25));$("hrec").innerHTML='<div class="big">'+sc+' <span class="m">/ 100</span></div><div class="m">'+(sc>=75?"Prêt pour une séance intense.":sc>=50?"Séance modérée conseillée.":"Priorité à la récupération.")+' Nuit du '+fd(ls.d)+' · '+ls.h+' h</div>'}else $("hrec").innerHTML='<div class="m">Saisis ta première nuit pour voir ta récupération.</div><button class="b2" onclick="goTab(\'sommeil\')">Ajouter une nuit</button>';
+var od=["j","h1","h2"],nm={j:"Jambes",h1:"Pecs, épaules",h2:"Dos, bras"},le=S.m.slice().sort(by).pop(),lk=le?od.filter(function(k){return S.tp[k].indexOf(le.e)>-1})[0]:null,nx=lk?od[(od.indexOf(lk)+1)%3]:"j",dd={},tc=S.m.filter(function(x){return x.d==t0}).length;
+S.m.forEach(function(x){if(x.d>=loc(6))dd[x.d]=1});
+$("hses").innerHTML='<div class="big" style="font-size:26px">'+nm[nx]+'</div><div class="m">'+(tc?tc+" séries enregistrées aujourd’hui · ":"")+Object.keys(dd).length+" jour(s) d’entraînement sur 7 jours"+(sc!==null&&sc<50?" · Récupération basse : séance allégée conseillée.":"")+'</div><button onclick="openS(\''+nx+'\')">Ouvrir la séance</button>';
+var tg=tgt(),kc=0,pr=0;S.f.filter(function(x){return x.d==t0}).forEach(function(x){kc+=x.q*x.k/100;pr+=x.q*x.p/100});
+$("hnut").innerHTML='<div class="big" style="font-size:26px">'+Math.round(kc)+' <span class="m">'+(tg?'/ '+tg.k+' ':'')+'kcal</span></div>'+(tg?'<div class="bar"><i style="width:'+Math.min(100,kc/tg.k*100)+'%"></i></div><div class="m">Protéines : '+Math.round(pr)+' / '+tg.p+' g</div>':'<div class="m">Renseigne ton profil (onglet Nutrition) pour obtenir ton objectif.</div>')+'<button class="b2" onclick="toDay()">Ajouter un repas</button>';
+var wl=S.w.slice().sort(by),lw=wl[wl.length-1],w7=wl.filter(function(x){return x.d<=loc(7)}).pop();
+$("hpoi").innerHTML=lw?'<div class="big" style="font-size:26px">'+lw.k+' kg</div><div class="m">'+(w7?sg(lw.k-w7.k)+' sur 7 jours · ':'')+'pesée du '+fd(lw.d)+'</div><button class="b2" onclick="goTab(\'nutri\')">Ajouter une pesée</button>':'<div class="m">Aucune pesée pour l’instant.</div><button class="b2" onclick="goTab(\'nutri\')">Ajouter une pesée</button>';
+var gh=0;S.g.forEach(function(x){if(x.d>=loc(6))gh+=x.h||0});var lg=S.g.slice().sort(by).pop();
+$("hgol").innerHTML='<div class="big" style="font-size:26px">'+gh+' h <span class="m">cette semaine</span></div><div class="m">'+(lg?'Dernière séance : '+(lg.t=="Parcours"?esc(lg.c)+(lg.x?' · score '+lg.x:''):lg.s)+' ('+fd(lg.d)+')':'Aucune séance enregistrée.')+'</div><button class="b2" onclick="goTab(\'golf\')">Ajouter une séance</button>'}
+function all(){rw();rm();rn();rg();rs();rt();rd();rh()}
+all();
+</script>
+</body>
+</html>
